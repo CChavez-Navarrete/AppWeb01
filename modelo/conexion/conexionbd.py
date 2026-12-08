@@ -13,13 +13,14 @@ class ConexionBD:
             load_dotenv(override=True)
             
             self.conexion = psycopg.connect(
-                        host=os.environ["DB_HOST"],
-                        port=os.environ.get("DB_PORT", "5432"),
-                        dbname=os.environ["DB_NAME"],
-                        user=os.environ["DB_USER"],
-                        password=os.environ["DB_PASSWORD"],
-                        row_factory=dict_row,
-                        )
+    host=os.environ["DB_HOST"],
+    port=os.environ.get("DB_PORT", "5432"),
+    dbname=os.environ["DB_NAME"],
+    user=os.environ["DB_USER"],
+    password=os.environ["DB_PASSWORD"],
+    row_factory=dict_row,
+    connect_timeout=5
+)
             print("Conexión exitosa a la base de datos.")
             return True
         except Exception as e:
