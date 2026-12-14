@@ -9,6 +9,7 @@
         <h2>Listado de Productos</h2>
 
         <div>
+
             <a href="{{ url_for('nuevo_producto') }}"
                class="btn btn-success">
                 Nuevo Producto
@@ -18,6 +19,7 @@
                class="btn btn-secondary">
                 Regresar
             </a>
+
         </div>
 
     </div>
@@ -62,6 +64,12 @@
                             <a href="{{ url_for('editar_producto', clave=producto.clave) }}"
                                class="btn btn-warning btn-sm">
                                 Editar
+                            </a>
+
+                            <a href="{{ url_for('eliminar_producto', clave=producto.clave) }}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('¿Desea eliminar este producto?')">
+                                Eliminar
                             </a>
 
                         </td>

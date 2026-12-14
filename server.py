@@ -238,6 +238,41 @@ def editar_producto(clave):
 
     return "No fue posible conectar a la base de datos"
 
+@app.route('/productos/eliminar/<clave>')
+def eliminar_producto(clave):
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    bd = ConexionBD()
+
+    if bd.conectar():
+
+        conexion = bd.obtener_conexion()
+
+        try:
+
+            with conexion.cursor() as cursor:
+
+                cursor.execute("""
+                    DELETE FROM inventarios.productos
+                    WHERE clave = %s
+                """, (clave,))
+
+            conexion.commit()
+
+            return redirect(url_for('productos'))
+
+        except Exception as e:
+
+            return f"Error: {e}"
+
+        finally:
+
+            bd.desconectar()
+
+    return "No fue posible conectar con la base de datos"
+
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
