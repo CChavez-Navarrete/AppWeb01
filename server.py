@@ -51,17 +51,7 @@ def contacto():
     )
 
 
-@app.route('/productos')
-def productos():
 
-    if 'user' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'productos.html',
-        titulo='Productos',
-        mensaje='Estos son los productos que ofrecemos'
-    )
     
 @app.route('/productos')
 def productos():
@@ -107,6 +97,146 @@ def productos():
             bd.desconectar()
 
     return "No fue posible conectar con la base de datos"
+
+@app.route('/productos/nuevo', methods=['GET', 'POST'])
+def nuevo_producto():
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    if request.method == 'POST':
+
+        clave = request.form['clave']
+        descripcion = request.form['descripcion']
+        unidad = request.form['unidad']
+        precio = request.form['precio']
+        existencia = request.form['existencia']
+
+        bd = ConexionBD()
+
+        if bd.conectar():
+
+            conexion = bd.obtener_conexion()
+
+            try:
+
+                with conexion.cursor() as cursor:
+
+                    cursor.execute("""
+                        INSERT INTO inventarios.productos
+                        (
+                            clave,
+                            descripcion,
+                            unidad,
+                            precio,
+                            existencia
+                        )
+                        VALUES
+                        (
+                            %s,
+                            %s,
+                            %s,
+                            %s,
+                            %s
+                        )
+                    """,
+                    (
+                        clave,
+                        descripcion,
+                        unidad,
+                        precio,
+                        existencia
+                    ))
+
+                conexion.commit()
+
+                return redirect(url_for('productos'))
+
+            except Exception as e:
+
+                return f"Error: {e}"
+
+            finally:
+
+                bd.desconectar()
+
+    return render_template('nuevo_producto.html')
+
+@app.route('/productos/editar/<clave>', methods=['GET', 'POST'])
+def editar_producto(clave):
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    bd = ConexionBD()
+
+    if bd.conectar():
+
+        conexion = bd.obtener_conexion()
+
+        try:
+
+            if request.method == 'POST':
+
+                descripcion = request.form['descripcion']
+                unidad = request.form['unidad']
+                precio = request.form['precio']
+                existencia = request.form['existencia']
+
+                with conexion.cursor() as cursor:
+
+                    cursor.execute("""
+                        UPDATE inventarios.productos
+                        SET
+                            descripcion = %s,
+                            unidad = %s,
+                            precio = %s,
+                            existencia = %s
+                        WHERE clave = %s
+                    """,
+                    (
+                        descripcion,
+                        unidad,
+                        precio,
+                        existencia,
+                        clave
+                    ))
+
+                conexion.commit()
+
+                return redirect(url_for('productos'))
+
+            else:
+
+                with conexion.cursor() as cursor:
+
+                    cursor.execute("""
+                        SELECT
+                            clave,
+                            descripcion,
+                            unidad,
+                            precio,
+                            existencia
+                        FROM inventarios.productos
+                        WHERE clave = %s
+                    """, (clave,))
+
+                    producto = cursor.fetchone()
+
+                return render_template(
+                    'editar_producto.html',
+                    producto=producto
+                )
+
+        except Exception as e:
+
+            return f"Error: {e}"
+
+        finally:
+
+            bd.desconectar()
+
+    return "No fue posible conectar a la base de datos"
 
 
 @app.route('/login', methods=['GET', 'POST'])
