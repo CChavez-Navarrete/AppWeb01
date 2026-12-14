@@ -1,26 +1,134 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect, url_for, session
+
+from modelo.conexion.conexionbd import ConexionBD
 
 app = Flask(__name__)
 
+app.secret_key = 'tu_clave_secreta'
+
+
 @app.route('/')
+def inicio():
+    return redirect(url_for('login'))
+
+
+@app.route('/home')
 def home():
-    return render_template('index.html', titulo='Home',mensaje='Bienvenido a mi sitio web')
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    return render_template(
+        'index.html',
+        titulo='Home',
+        mensaje='Bienvenido a mi sitio web'
+    )
+
 
 @app.route('/servicios')
 def servicios():
-    return render_template('servicios.html', titulo='Servicios', mensaje='Estos son los servicios que ofrecemos')
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    return render_template(
+        'servicios.html',
+        titulo='Servicios',
+        mensaje='Estos son los servicios que ofrecemos'
+    )
+
 
 @app.route('/contacto')
 def contacto():
-    return render_template('contacto.html', titulo='Contacto', mensaje='Contáctanos')
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    return render_template(
+        'contacto.html',
+        titulo='Contacto',
+        mensaje='Contáctanos'
+    )
+
 
 @app.route('/productos')
 def productos():
-    return render_template('productos.html', titulo='Productos', mensaje='Estos son los productos que ofrecemos')
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    return render_template(
+        'productos.html',
+        titulo='Productos',
+        mensaje='Estos son los productos que ofrecemos'
+    )
 
 
+@app.route('/login', methods=['GET', 'POST'])
+def login():
 
+    if request.method == 'POST':
+
+        nickname = request.form['nickname']
+        password = request.form['password']
+
+        bd = ConexionBD()
+
+        if bd.conectar():
+
+            conexion = bd.obtener_conexion()
+
+            try:
+
+                with conexion.cursor() as cursor:
+
+                    cursor.execute("""
+                        SELECT nickname, nombre
+                        FROM mantenimiento.usuario
+                        WHERE nickname = %s
+                        AND password = %s
+                    """, (nickname, password))
+
+                    usuario = cursor.fetchone()
+
+                if usuario:
+
+                    session['user'] = nickname
+
+                    return redirect(url_for('home'))
+
+                else:
+
+                    return render_template(
+                        'login.html',
+                        error='Usuario o contraseña incorrectos'
+                    )
+
+            except Exception as e:
+
+                return render_template(
+                    'login.html',
+                    error=f'Error: {e}'
+                )
+
+            finally:
+                bd.desconectar()
+
+        return render_template(
+            'login.html',
+            error='No fue posible conectar con la base de datos'
+        )
+
+    return render_template('login.html')
+
+
+@app.route('/logout')
+def logout():
+
+    session.clear()
+
+    return redirect(url_for('login'))
 
 
 if __name__ == '__main__':
-    app.run(debug=True,port=5050)
+    app.run(debug=True, port=5050)
