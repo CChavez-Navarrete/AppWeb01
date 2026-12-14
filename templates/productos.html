@@ -1,60 +1,65 @@
-{% extends "layout.html" %}
+{% extends 'layout.html' %}
 
 {% block content %}
-<div class="container-fluid page-container">
-  <p class="hero-message">{{ mensaje }}</p>
-  <p class="section-title">Estos son los productos que ofrecemos:</p>
-  <ul class="custom-list">
-    <li class="custom-list-item">Producto 1</li>
-    <li class="custom-list-item">Producto 2</li>
-    <li class="custom-list-item">Producto 3</li>
-  </ul>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between mb-3">
+
+        <h2>Listado de Productos</h2>
+
+        <a href="/home" class="btn btn-secondary">
+            Regresar
+        </a>
+
+    </div>
+
+    <div class="card shadow">
+
+        <div class="card-body">
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Clave</th>
+                        <th>Descripción</th>
+                        <th>Unidad</th>
+                        <th>Precio</th>
+                        <th>Existencia</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for producto in productos %}
+
+                    <tr>
+
+                        <td>{{ producto.clave }}</td>
+
+                        <td>{{ producto.descripcion }}</td>
+
+                        <td>{{ producto.unidad }}</td>
+
+                        <td>{{ producto.precio }}</td>
+
+                        <td>{{ producto.existencia }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </div>
-<div id="carouselExampleControls"
-class="carousel slide mi-carrusel"
-data-ride="carousel">
 
-<div class="carousel-inner">
-
-<div class="carousel-item active">
-<img src="{{ url_for('static', filename='img/productos/pepsi.jpeg') }}"
-class="d-block w-100"
-alt="Pepsi">
-</div>
-
-<div class="carousel-item">
-<img src="{{ url_for('static', filename='img/productos/simi.jpeg') }}"
-class="d-block w-100"
-alt="simi">
-</div>
-
-<div class="carousel-item">
-<img src="{{ url_for('static', filename='img/productos/tatto.jpeg') }}"
-class="d-block w-100"
-alt="tatto">
-</div>
-
-</div>
-
-<a class="carousel-control-prev"
-href="#carouselExampleControls"
-role="button"
-data-slide="prev">
-
-<span class="carousel-control-prev-icon"
-aria-hidden="true"></span>
-</a>
-
-<a class="carousel-control-next"
-href="#carouselExampleControls"
-role="button"
-data-slide="next">
-
-<span class="carousel-control-next-icon"
-aria-hidden="true"></span>
-</a>
-
-</div>
-
-</div>
 {% endblock %}

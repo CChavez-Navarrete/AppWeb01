@@ -62,6 +62,51 @@ def productos():
         titulo='Productos',
         mensaje='Estos son los productos que ofrecemos'
     )
+    
+@app.route('/productos')
+def productos():
+
+    if 'user' not in session:
+        return redirect(url_for('login'))
+
+    bd = ConexionBD()
+
+    if bd.conectar():
+
+        conexion = bd.obtener_conexion()
+
+        try:
+
+            with conexion.cursor() as cursor:
+
+                cursor.execute("""
+                    SELECT
+                        clave,
+                        descripcion,
+                        unidad,
+                        precio,
+                        existencia
+                    FROM inventarios.productos
+                    ORDER BY clave
+                """)
+
+                productos = cursor.fetchall()
+
+            return render_template(
+                'productos.html',
+                productos=productos,
+                titulo='Productos'
+            )
+
+        except Exception as e:
+
+            return f"Error: {e}"
+
+        finally:
+
+            bd.desconectar()
+
+    return "No fue posible conectar con la base de datos"
 
 
 @app.route('/login', methods=['GET', 'POST'])
